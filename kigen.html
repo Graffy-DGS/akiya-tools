@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相続・空き家の手続き期限チェッカー｜実家の空き家判断ラボ</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:#fdf6ec; color:#333; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 14px 40px; }
+  h1 { font-size:20px; margin:6px 0 4px; }
+  .lead { font-size:13px; color:#555; line-height:1.7; }
+  .card { background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); padding:14px 16px; margin-top:12px; }
+  label { font-size:13px; font-weight:600; display:block; margin:10px 0 4px; }
+  input[type="date"], input[type="number"] { width:100%; padding:10px; font-size:16px; border:1px solid #ccc; border-radius:8px; }
+  .hint { font-size:11px; color:#888; margin-top:4px; line-height:1.5; }
+  button { width:100%; margin-top:14px; padding:12px; font-size:16px; font-weight:700; border:none; border-radius:10px; background:#e07b39; color:#fff; cursor:pointer; }
+  .item { border-left:5px solid #9e9e9e; background:#fff; border-radius:8px; box-shadow:0 1px 5px rgba(0,0,0,.07); padding:12px 14px; margin-top:10px; }
+  .item.over { border-left-color:#c62828; }
+  .item.soon { border-left-color:#ef6c00; }
+  .item.ok { border-left-color:#43a047; }
+  .item .name { font-size:14px; font-weight:700; }
+  .item .date { font-size:18px; font-weight:700; margin:2px 0; }
+  .item .rest { font-size:12px; font-weight:700; }
+  .item.over .rest { color:#c62828; }
+  .item.soon .rest { color:#ef6c00; }
+  .item.ok .rest { color:#43a047; }
+  .item .note { font-size:12px; color:#555; line-height:1.6; margin-top:4px; }
+  .disclaimer { font-size:11px; color:#888; line-height:1.7; margin-top:18px; }
+  .links { margin-top:16px; font-size:13px; line-height:2; }
+  .links a { color:#1a73e8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>相続・空き家の手続き期限チェッカー</h1>
+  <p class="lead">相続が始まってから「いつまでに何をやるか」の期限をまとめて計算します。期限を過ぎると損をしたり、過料の対象になったりするものもあるので、まず全体像をつかんでください。</p>
+
+  <div class="card">
+    <label for="start">相続の開始があったことを「知った日」</label>
+    <input type="date" id="start">
+    <div class="hint">多くの期限は「亡くなった日」ではなく「相続の開始があったことを知った日」から数えます。通常は亡くなった日と同じ日です。</div>
+    <label for="heirs">法定相続人の数（任意）</label>
+    <input type="number" id="heirs" min="0" max="30" placeholder="例：3">
+    <div class="hint">入れると、相続税の基礎控除額の目安も表示します。</div>
+    <button id="calc" type="button">期限を計算する</button>
+  </div>
+
+  <div id="result"></div>
+
+  <p class="disclaimer">※表示される期限は、一般的なルールに基づく目安です。個別の事情（期限の伸長が認められる場合、相続人に行方不明者がいる場合など）によって変わることがあります。期限日が土日・祝日にあたる場合は翌開庁日になる手続きもあります。正式な確認は、市区町村・家庭裁判所・税務署などの窓口や専門家でお願いします。出典：法務省・国税庁・裁判所の公開情報。</p>
+
+  <div class="links">
+    <div>▶ <a href="https://note.com/jikka_akiya_lab/n/n02c822fca35f">相続した実家、放置すると10年で294万円？ 維持費を自分の数字で出す無料シート</a></div>
+    <div>▶ <a href="https://note.com/jikka_akiya_lab/n/nd40ed5c4f359">実家の空き家、売る・貸す・持つ・解体——10の質問とAIで、30分で決める方法（980円）</a></div>
+    <div>▶ <a href="https://graffy-dgs.github.io/youto-map/">用途地域マップ（東京23区・ハザード重ね合わせ対応）</a></div>
+  </div>
+</div>
+
+<script>
+function addMonths(d, m) {
+  const first = new Date(d.getFullYear(), d.getMonth() + m, 1);
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  first.setDate(Math.min(d.getDate(), last));
+  return first;
+}
+function addDays(d, n) { const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate()); dt.setDate(dt.getDate() + n); return dt; }
+function addYears(d, y) { return addMonths(d, y * 12); }
+
+function computeDeadlines(startStr, heirs) {
+  const p = startStr.split('-').map(Number);
+  const start = new Date(p[0], p[1] - 1, p[2]);
+  const items = [];
+  items.push({ name: '死亡届の提出', date: addDays(start, 7),
+    note: '亡くなった事実を知った日から7日以内に市区町村へ提出します（国外で亡くなった場合は3か月以内）。戸籍法86条・87条に基づきます。' });
+  items.push({ name: '相続放棄・限定承認の申述', date: addMonths(start, 3),
+    note: '相続の開始があったことを知ったときから3か月以内に、被相続人の最後の住所地の家庭裁判所へ申述します。期間の伸長を申し立てることもできます。借金などマイナスの財産が多い場合は特に重要です。' });
+  items.push({ name: '準確定申告（亡くなった方の所得税の申告）', date: addDays(addMonths(addDays(start, 1), 4), -1),
+    note: '相続人等が、被相続人の1月1日から亡くなった日までの所得を申告します。期限は「知った日の翌日から4か月を経過した日の前日」です。' });
+  const taxNote = '遺産の総額が基礎控除額以下なら、申告は不要です。基礎控除額は「3,000万円＋600万円×法定相続人の数」。' +
+    (heirs ? '法定相続人' + heirs + '人なら基礎控除額の目安は' + (3000 + 600 * heirs).toLocaleString() + '万円です。' : '法定相続人の数を入力すると、基礎控除額の目安も表示されます。');
+  items.push({ name: '相続税の申告・納付', date: addMonths(start, 10), note: taxNote });
+  const enforcement = new Date(2024, 3, 1);
+  const toukiDate = start < enforcement ? new Date(2027, 2, 31) : addYears(start, 3);
+  items.push({ name: '相続登記の申請', date: toukiDate,
+    note: '相続で不動産を取得したことを知った日から3年以内に申請する義務があります（正当な理由なく怠ると10万円以下の過料）。2024年4月1日の義務化より前に知った分は、2027年3月31日が期限です。遺産分割で取得した場合は、分割が成立した日から3年以内というルールもあります。' });
+  const individual = new Date(addYears(start, 3).getFullYear(), 11, 31);
+  const systemLimit = new Date(2027, 11, 31);
+  const tokureiDate = individual < systemLimit ? individual : systemLimit;
+  items.push({ name: '空き家の3,000万円特別控除の対象になる売却期限', date: tokureiDate,
+    note: '相続した空き家（居住用家屋）を売るときの特例です。期限は「相続開始から3年を経過する年の12月31日」と、制度の期限「2027年12月31日」の早い方です。主な要件：昭和56年5月31日以前に建築された家屋であること、売却代金が1億円以下であることなど。相続人が3人以上の場合、2024年以降の譲渡では控除額は1人あたり2,000万円までです。' });
+  return items;
+}
+
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+function fmt(d) { return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）'; }
+
+document.getElementById('calc').addEventListener('click', () => {
+  const startStr = document.getElementById('start').value;
+  if (!startStr) { alert('「知った日」を入力してください'); return; }
+  const heirsVal = document.getElementById('heirs').value;
+  const heirs = heirsVal === '' ? null : parseInt(heirsVal, 10);
+  const items = computeDeadlines(startStr, heirs);
+  const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const box = document.getElementById('result');
+  box.innerHTML = '';
+  items.forEach(it => {
+    const days = Math.round((it.date - today) / 86400000);
+    let cls, rest;
+    if (days < 0) { cls = 'over'; rest = '期限を ' + Math.abs(days).toLocaleString() + ' 日過ぎています'; }
+    else if (days <= 30) { cls = 'soon'; rest = 'あと ' + days.toLocaleString() + ' 日'; }
+    else { cls = 'ok'; rest = 'あと ' + days.toLocaleString() + ' 日'; }
+    const div = document.createElement('div');
+    div.className = 'item ' + cls;
+    div.innerHTML = '<div class="name"></div><div class="date"></div><div class="rest"></div><div class="note"></div>';
+    div.querySelector('.name').textContent = it.name;
+    div.querySelector('.date').textContent = fmt(it.date) + ' まで';
+    div.querySelector('.rest').textContent = rest;
+    div.querySelector('.note').textContent = it.note;
+    box.appendChild(div);
+  });
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+</script>
+</body>
+</html>
