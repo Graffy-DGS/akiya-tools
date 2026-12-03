@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>空き家の維持費シミュレーション｜実家の空き家判断ラボ</title>
+<meta property="og:title" content="空き家の維持費シミュレーション｜実家の空き家判断ラボ">
+<meta property="og:description" content="自分の数字を入れるだけで、空き家を置いたままにすると1年・5年・10年でいくらかかるか、グラフで出ます。">
+<meta property="og:type" content="website">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:#fdf6ec; color:#333; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 14px 40px; }
+  h1 { font-size:20px; margin:6px 0 4px; }
+  .lead { font-size:13px; color:#555; line-height:1.7; }
+  .card { background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); padding:14px 16px; margin-top:12px; }
+  .row { display:flex; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid #f0e8d8; }
+  .row:last-child { border-bottom:none; }
+  .row label { flex:1; font-size:13px; font-weight:600; line-height:1.5; }
+  .row label small { display:block; font-weight:400; color:#888; font-size:11px; }
+  .row input { width:118px; padding:8px; font-size:15px; text-align:right; border:1px solid #ccc; border-radius:8px; }
+  .row .unit { font-size:12px; color:#888; width:14px; }
+  .check { font-size:12px; color:#555; margin-top:10px; line-height:1.6; }
+  .check input { accent-color:#e07b39; }
+  button { width:100%; margin-top:14px; padding:12px; font-size:16px; font-weight:700; border:none; border-radius:10px; background:#e07b39; color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:#e07b39; border:2px solid #e07b39; margin-top:8px; font-size:14px; padding:9px; }
+  .total { text-align:center; padding:16px 0 4px; }
+  .total .yen { font-size:34px; font-weight:800; }
+  .total .yen small { font-size:14px; font-weight:600; }
+  .total .sub { font-size:13px; color:#555; margin-top:2px; }
+  .nums { display:flex; gap:8px; margin-top:12px; }
+  .nums .n { flex:1; background:#fdf6ec; border-radius:10px; padding:10px 6px; text-align:center; }
+  .nums .n .v { font-size:16px; font-weight:800; }
+  .nums .n .k { font-size:11px; color:#777; margin-top:2px; }
+  .chart { margin-top:14px; }
+  .bar-row { display:flex; align-items:center; gap:8px; margin-top:5px; }
+  .bar-row .y { width:42px; font-size:11px; color:#777; text-align:right; flex-shrink:0; }
+  .bar-row .track { flex:1; }
+  .bar-row .bar { height:16px; border-radius:4px; background:#e07b39; min-width:2px; }
+  .bar-row .val { font-size:11px; font-weight:700; white-space:nowrap; }
+  .verdict { margin-top:12px; font-size:13px; line-height:1.8; background:#fff7ed; border-radius:10px; padding:12px 14px; }
+  .disclaimer { font-size:11px; color:#888; line-height:1.7; margin-top:18px; }
+  .links { margin-top:16px; font-size:13px; line-height:2; }
+  .links a { color:#1a73e8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>空き家の維持費シミュレーション</h1>
+  <p class="lead">自分の数字を入れるだけで、空き家を置いたままにすると1年・5年・10年でいくらかかるかが出ます。最初は試算例（年29万4千円）が入っています。</p>
+
+  <div class="card" id="inputs">
+    <div class="row"><label>固定資産税・都市計画税<small>納税通知書の年額をそのまま</small></label><input type="number" id="in-tax" value="120000" min="0" step="1000"><span class="unit">円</span></div>
+    <div class="row"><label>火災保険料<small>証券の年額。空き家は保険料が上がる場合あり</small></label><input type="number" id="in-insurance" value="30000" min="0" step="1000"><span class="unit">円</span></div>
+    <div class="row"><label>水道光熱費（最低限）<small>基本料金のみの目安（月2,000円）</small></label><input type="number" id="in-utility" value="24000" min="0" step="1000"><span class="unit">円</span></div>
+    <div class="row"><label>草刈り・清掃・見回り<small>年4回×12,000円の目安</small></label><input type="number" id="in-garden" value="48000" min="0" step="1000"><span class="unit">円</span></div>
+    <div class="row"><label>修繕積立（雨漏り・外壁など）<small>築年数が古いほど多めに</small></label><input type="number" id="in-repair" value="60000" min="0" step="1000"><span class="unit">円</span></div>
+    <div class="row"><label>管理サービス委託費<small>使わない場合は0円のまま</small></label><input type="number" id="in-manage" value="0" min="0" step="1000"><span class="unit">円</span></div>
+    <div class="row"><label>その他（町会費・雑費など）</label><input type="number" id="in-other" value="12000" min="0" step="1000"><span class="unit">円</span></div>
+    <label class="check"><input type="checkbox" id="self-garden"> 草刈り・清掃・見回りは自分でやる（0円にする）</label>
+    <button id="calc" type="button">維持費を計算する</button>
+    <button id="reset" type="button" class="ghost">試算例に戻す</button>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <div class="total"><div class="yen"><small>年間</small> <span id="yearly">—</span><small> 円</small></div>
+    <div class="sub">1か月あたり <span id="monthly">—</span> 円 ／ 1日あたり約 <span id="daily">—</span> 円</div></div>
+    <div class="nums">
+      <div class="n"><div class="v" id="y5">—</div><div class="k">5年累計</div></div>
+      <div class="n"><div class="v" id="y10">—</div><div class="k">10年累計</div></div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="verdict" id="verdict"></div>
+    <a href="https://note.com/jikka_akiya_lab/n/nd40ed5c4f359" style="display:block;text-align:center;margin-top:12px;padding:12px;font-size:15px;font-weight:700;border-radius:10px;background:#e07b39;color:#fff;text-decoration:none;">次は「売る・貸す・持つ・解体」を決める → 有料記事へ</a>
+  </div>
+
+  <p class="disclaimer">※表示される金額は、入力した数字の合計をもとにした目安です（毎年同額の前提で計算しています）。維持費は年20万〜40万円ほどが目安ですが、金額は物件により大きく変わります。個別の税額計算・査定はしません。正確な金額は自治体・保険会社・不動産会社など専門家に確認してください。情報は2026年12月時点のものです。背景データ：総務省「令和5年住宅・土地統計調査」（空き家約900万戸・空き家率13.8%）。</p>
+
+  <div class="links">
+    <div>▶ <a href="https://note.com/jikka_akiya_lab/n/n02c822fca35f">相続した実家、放置すると10年で294万円？ 維持費を自分の数字で出す無料シート</a></div>
+    <div>▶ <a href="https://note.com/jikka_akiya_lab/n/nd40ed5c4f359">実家の空き家、売る・貸す・持つ・解体——10の質問とAIで、30分で決める方法（有料記事）</a></div>
+    <div>▶ <a href="./kigen.html">相続・空き家の手続き期限チェッカー</a></div>
+    <div>▶ <a href="https://graffy-dgs.github.io/youto-map/">用途地域マップ（東京23区・ハザード重ね合わせ対応）</a></div>
+  </div>
+</div>
+
+<script>
+var PRICE = 980;
+var DEFAULTS = { tax:120000, insurance:30000, utility:24000, garden:48000, repair:60000, manage:0, other:12000 };
+var IDS = { tax:'in-tax', insurance:'in-insurance', utility:'in-utility', garden:'in-garden', repair:'in-repair', manage:'in-manage', other:'in-other' };
+function num(id) { var v = Number(document.getElementById(id).value); return isNaN(v) || v < 0 ? 0 : Math.floor(v); }
+function fmt(n) { return Math.round(n).toLocaleString(); }
+
+function calc(scroll) {
+  var garden = document.getElementById('self-garden').checked ? 0 : num(IDS.garden);
+  document.getElementById(IDS.garden).disabled = document.getElementById('self-garden').checked;
+  var yearly = num(IDS.tax) + num(IDS.insurance) + num(IDS.utility) + garden + num(IDS.repair) + num(IDS.manage) + num(IDS.other);
+  var box = document.getElementById('result');
+  box.hidden = false;
+  document.getElementById('yearly').textContent = fmt(yearly);
+  document.getElementById('monthly').textContent = fmt(yearly / 12);
+  document.getElementById('daily').textContent = fmt(yearly / 365);
+  document.getElementById('y5').textContent = fmt(yearly * 5) + '円';
+  document.getElementById('y10').textContent = fmt(yearly * 10) + '円';
+  var chart = document.getElementById('chart');
+  chart.innerHTML = '';
+  var max = yearly * 10 || 1;
+  for (var y = 1; y <= 10; y++) {
+    var cum = yearly * y;
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = '<div class="y"></div><div class="track"><div class="bar"></div></div><div class="val"></div>';
+    row.querySelector('.y').textContent = y + '年後';
+    row.querySelector('.bar').style.width = Math.max(2, Math.round(cum / max * 100)) + '%';
+    row.querySelector('.val').textContent = fmt(cum) + '円';
+    chart.appendChild(row);
+  }
+  var v = document.getElementById('verdict');
+  if (yearly * 10 > 2000000) {
+    v.textContent = '10年累計が200万円を超えています。「売る・貸す・解体する」のどれかを決める判断材料になります。数字が出たら、次は10の質問で方向性を決める有料記事へ。なお有料記事の価格は、放置およそ' + Math.max(1, Math.round(PRICE / (yearly / 365))) + '日分にあたります。';
+  } else if (yearly > 0) {
+    v.textContent = '10年累計は200万円以下です。ただ、修繕が1回入ると大きく変わります。「築年数が古いほど多めに」の修繕積立だけでも見直してみてください。';
+  } else {
+    v.textContent = '金額が0円になっています。納税通知書の固定資産税だけでも入れてみてください。';
+  }
+  if (scroll) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+document.getElementById('calc').addEventListener('click', function () { calc(true); });
+Object.keys(IDS).forEach(function (k) { document.getElementById(IDS[k]).addEventListener('input', function () { calc(false); }); });
+var gardenBackup = DEFAULTS.garden;
+document.getElementById(IDS.garden).addEventListener('input', function () { if (!document.getElementById('self-garden').checked) { gardenBackup = num(IDS.garden); } });
+document.getElementById('self-garden').addEventListener('change', function () {
+  if (this.checked) { gardenBackup = num(IDS.garden); document.getElementById(IDS.garden).value = 0; }
+  else { document.getElementById(IDS.garden).value = gardenBackup; }
+  calc(false);
+});
+document.getElementById('reset').addEventListener('click', function () {
+  Object.keys(DEFAULTS).forEach(function (k) { document.getElementById(IDS[k]).value = DEFAULTS[k]; });
+  document.getElementById('self-garden').checked = false;
+  document.getElementById(IDS.garden).disabled = false;
+  document.getElementById('result').hidden = true;
+});
+calc(false);
+</script>
+</body>
+</html>
