@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>空き家の放置リスク・緊急度診断｜実家の空き家判断ラボ</title>
+<meta property="og:title" content="空き家の放置リスク・緊急度診断｜実家の空き家判断ラボ">
+<meta property="og:description" content="8つの質問に答えるだけで、実家の放置リスクと緊急度がひと目で出ます。">
+<meta property="og:type" content="website">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:#fdf6ec; color:#333; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 14px 40px; }
+  h1 { font-size:20px; margin:6px 0 4px; }
+  .lead { font-size:13px; color:#555; line-height:1.7; }
+  .card { background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); padding:14px 16px; margin-top:12px; }
+  .q { padding:10px 0; border-bottom:1px solid #f0e8d8; }
+  .q:last-child { border-bottom:none; }
+  .q .qt { font-size:13px; font-weight:600; line-height:1.6; }
+  .q .qt small { display:block; font-weight:400; color:#888; font-size:11px; }
+  .opts { display:flex; gap:8px; margin-top:8px; }
+  .opts label { flex:1; text-align:center; font-size:13px; font-weight:700; padding:9px 4px; border:2px solid #ddd; border-radius:8px; cursor:pointer; }
+  .opts input { position:absolute; opacity:0; width:1px; height:1px; }
+  .opts label { position:relative; }
+  .opts label:focus-within { outline:2px solid #e07b39; outline-offset:2px; }
+  .opts input:checked + span { color:#e07b39; }
+  .opts label:has(input:checked) { border-color:#e07b39; background:#fff7ed; }
+  button { width:100%; margin-top:14px; padding:12px; font-size:16px; font-weight:700; border:none; border-radius:10px; background:#e07b39; color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:#e07b39; border:2px solid #e07b39; margin-top:8px; font-size:14px; padding:9px; }
+  .score { text-align:center; padding:14px 0 4px; }
+  .score .num { font-size:44px; font-weight:800; line-height:1; }
+  .score .num small { font-size:15px; font-weight:600; }
+  .gauge { height:14px; border-radius:7px; background:#f0e8d8; margin-top:12px; overflow:hidden; }
+  .gauge .fill { height:100%; border-radius:7px; }
+  .band { text-align:center; font-size:17px; font-weight:800; margin-top:12px; }
+  .band small { display:block; font-size:12px; font-weight:400; color:#555; margin-top:4px; line-height:1.7; }
+  .next { margin-top:12px; font-size:13px; line-height:1.9; background:#fff7ed; border-radius:10px; padding:12px 14px; }
+  .next b { display:block; font-size:13px; margin-bottom:2px; }
+  .warn { margin-top:12px; font-size:13px; line-height:1.8; background:#fdecea; border:1px solid #e8a49b; border-radius:10px; padding:12px 14px; }
+  .disclaimer { font-size:11px; color:#888; line-height:1.7; margin-top:18px; }
+  .links { margin-top:16px; font-size:13px; line-height:2; }
+  .links a { color:#1a73e8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>空き家の放置リスク・緊急度診断</h1>
+  <p class="lead">8つの質問に答えるだけで、実家の放置リスクが0〜100点で出ます。「わからない」も半分リスクとして数えます。</p>
+
+  <div class="card" id="inputs">
+    <div class="q"><div class="qt">1. 最後に家の中を見たのは1年以上前<small>中を見ていない期間が長いほど、劣化に気づけません</small></div>
+      <div class="opts"><label><input type="radio" name="q0" value="1"><span>はい</span></label><label><input type="radio" name="q0" value="0.5"><span>わからない</span></label><label><input type="radio" name="q0" value="0"><span>いいえ</span></label></div></div>
+    <div class="q"><div class="qt">2. 雨漏り・天井のシミがある<small>雨漏りは放置すると柱や床まで傷みます</small></div>
+      <div class="opts"><label><input type="radio" name="q1" value="1"><span>はい</span></label><label><input type="radio" name="q1" value="0.5"><span>わからない</span></label><label><input type="radio" name="q1" value="0"><span>いいえ</span></label></div></div>
+    <div class="q"><div class="qt">3. 外壁のひび・屋根のズレ・雨どいの破損がある<small>外からの劣化は、倒壊や近隣被害につながります</small></div>
+      <div class="opts"><label><input type="radio" name="q2" value="1"><span>はい</span></label><label><input type="radio" name="q2" value="0.5"><span>わからない</span></label><label><input type="radio" name="q2" value="0"><span>いいえ</span></label></div></div>
+    <div class="q"><div class="qt">4. 庭の草木が伸び放題で、隣地にはみ出している<small>草木の越境は近隣トラブルのきっかけです</small></div>
+      <div class="opts"><label><input type="radio" name="q3" value="1"><span>はい</span></label><label><input type="radio" name="q3" value="0.5"><span>わからない</span></label><label><input type="radio" name="q3" value="0"><span>いいえ</span></label></div></div>
+    <div class="q"><div class="qt">5. 郵便物がたまっている・換気をしていない<small>空き家とひと目で分かると、防犯上のリスクも上がります</small></div>
+      <div class="opts"><label><input type="radio" name="q4" value="1"><span>はい</span></label><label><input type="radio" name="q4" value="0.5"><span>わからない</span></label><label><input type="radio" name="q4" value="0"><span>いいえ</span></label></div></div>
+    <div class="q"><div class="qt">6. 近隣や自治体から苦情・連絡が来たことがある<small>苦情は、行政の指導につながる前触れです</small></div>
+      <div class="opts"><label><input type="radio" name="q5" value="1"><span>はい</span></label><label><input type="radio" name="q5" value="0.5"><span>わからない</span></label><label><input type="radio" name="q5" value="0"><span>いいえ</span></label></div></div>
+    <div class="q"><div class="qt">7. 市区町村からの文書（指導・勧告など）が届いたことがある<small>「勧告」を受けると税の特例が外れる場合があります</small></div>
+      <div class="opts"><label><input type="radio" name="q6" value="1"><span>はい</span></label><label><input type="radio" name="q6" value="0.5"><span>わからない</span></label><label><input type="radio" name="q6" value="0"><span>いいえ</span></label></div></div>
+    <div class="q"><div class="qt">8. 火災保険が切れている、または空き家であることを保険会社に伝えていない<small>空き家の火災は、保険が出ない場合があります</small></div>
+      <div class="opts"><label><input type="radio" name="q7" value="1"><span>はい</span></label><label><input type="radio" name="q7" value="0.5"><span>わからない</span></label><label><input type="radio" name="q7" value="0"><span>いいえ</span></label></div></div>
+    <div id="unanswered" style="display:none;color:#d64545;font-size:13px;font-weight:700;margin-top:10px;">未回答の質問があります。全部の質問に答えてください。</div>
+    <button id="calc" type="button">診断する</button>
+    <button id="reset" type="button" class="ghost">最初からやり直す</button>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <div class="score"><div class="num"><span id="score">—</span><small> / 100点</small></div>
+    <div class="gauge"><div class="fill" id="fill" style="width:0%"></div></div></div>
+    <div class="band" id="band"></div>
+    <div class="next" id="next"></div>
+    <div class="warn" id="warn" hidden><b>⚠ 市区町村からの文書がある方へ</b><br>「勧告」を受けると、土地の固定資産税の住宅用地特例が解除され、税額が大きく上がる場合があります（静岡市によると約4倍になるケースも）。「指導」の段階では、空家法の上では特例は外れません。届いた文書が指導か勧告かを確認し、勧告なら早めに対応してください。</div>
+    <a href="https://note.com/jikka_akiya_lab/n/nd40ed5c4f359" style="display:block;text-align:center;margin-top:12px;padding:12px;font-size:15px;font-weight:700;border-radius:10px;background:#e07b39;color:#fff;text-decoration:none;">次は「売る・貸す・持つ・解体」を決める → 有料記事へ</a>
+    <div style="text-align:center;font-size:12px;color:#888;margin-top:8px;" id="price-note"></div>
+  </div>
+
+  <p class="disclaimer">※この診断は一般的な目安です。回答は送信・保存されません（このページの中だけで計算します）。点数は8つの回答の合計で、個別の家の状態や自治体の判断を断定するものではありません。税額・行政の措置・修繕の要否は、市区町村の担当課や専門家に確認してください。情報は2026年12月時点のものです。根拠：空家等対策の推進に関する特別措置法（令和5年法律第50号による改正、令和5年12月13日施行。管理不全空家等への勧告で住宅用地特例を解除）・国土交通省、静岡市「空き家の固定資産税・都市計画税」。</p>
+
+  <div class="links">
+    <div>▶ <a href="https://note.com/jikka_akiya_lab/n/n02c822fca35f">相続した実家、放置すると10年で294万円？ 維持費を自分の数字で出す無料シート</a></div>
+    <div>▶ <a href="https://note.com/jikka_akiya_lab/n/nd40ed5c4f359">実家の空き家、売る・貸す・持つ・解体——10の質問とAIで、30分で決める方法（有料記事）</a></div>
+    <div>▶ <a href="./iji-hi.html">空き家の維持費シミュレーション</a></div>
+    <div>▶ <a href="./kigen.html">相続・空き家の手続き期限チェッカー</a></div>
+    <div>▶ <a href="https://graffy-dgs.github.io/youto-map/">用途地域マップ（東京23区・ハザード重ね合わせ対応）</a></div>
+  </div>
+</div>
+
+<script>
+var PRICE = 980;
+var WEIGHTS = [15, 15, 15, 10, 10, 15, 15, 5];
+function val(name) {
+  var els = document.getElementsByName(name);
+  for (var i = 0; i < els.length; i++) { if (els[i].checked) return Number(els[i].value); }
+  return 0;
+}
+function calc() {
+  var unanswered = 0;
+  for (var i = 0; i < 8; i++) {
+    var els = document.getElementsByName('q' + i), answered = false;
+    for (var j = 0; j < els.length; j++) { if (els[j].checked) answered = true; }
+    if (!answered) unanswered++;
+  }
+  if (unanswered > 0) {
+    document.getElementById('unanswered').style.display = 'block';
+    document.getElementById('result').hidden = true;
+    return;
+  }
+  document.getElementById('unanswered').style.display = 'none';
+  var score = 0, warn = false;
+  for (var i = 0; i < 8; i++) { score += WEIGHTS[i] * val('q' + i); }
+  if (val('q6') === 1) warn = true;
+  score = Math.round(score);
+  var level = score <= 29 ? 0 : (score <= 59 ? 1 : 2);
+  var floorNote = '';
+  if (val('q6') === 1 && level < 2) { level = 2; floorNote = '市区町村からの文書があるため、点数にかかわらず最優先の対応が必要です。'; }
+  else if ((val('q1') === 1 || val('q5') === 1) && level < 1) { level = 1; floorNote = '雨漏り、または近隣・自治体からの苦情があるため、点数にかかわらず早めの確認が必要です。'; }
+  var box = document.getElementById('result');
+  box.hidden = false;
+  document.getElementById('score').textContent = score;
+  var fill = document.getElementById('fill');
+  fill.style.width = score + '%';
+  var band = document.getElementById('band');
+  var next = document.getElementById('next');
+  if (level === 0) {
+    fill.style.background = '#4caf50';
+    band.innerHTML = '🟢 いまは落ち着いている<small>今の管理が続いていれば、急ぐ必要はありません。ただし「わからない」が多い場合は、現地確認で点数を確かめてください。</small>';
+    next.innerHTML = '<b>次にやること</b>① 年1回の点検・換気を続ける<br>② <a href="./iji-hi.html">維持費シミュレーション</a>で10年のコストを確認する<br>③ <a href="./kigen.html">手続き期限チェッカー</a>で相続の期限を確認する';
+  } else if (level === 1) {
+    fill.style.background = '#f5a623';
+    band.innerHTML = '🟡 そろそろ手を打つ段階<small>劣化や管理のほころびが出始めています。3か月以内に現地で確認して、直すところと様子見を分けましょう。</small>' + (floorNote ? '<small>' + floorNote + '</small>' : '');
+    next.innerHTML = '<b>次にやること</b>① 3か月以内に現地確認し、雨漏り・草木の状態を確かめる<br>② 火災保険が空き家対応か確認する<br>③ 売る・貸す・持つを10の質問で決める（下の有料記事へ）';
+  } else {
+    fill.style.background = '#d64545';
+    band.innerHTML = '🔴 早めの対応が必要<small>放置が進むほど、修繕費・近隣トラブル・税の負担が大きくなります。まず現地確認と応急対応から始めましょう。</small>' + (floorNote ? '<small>' + floorNote + '</small>' : '');
+    next.innerHTML = '<b>次にやること</b>① まず現地確認と応急対応（雨漏り・草木の越境）<br>② 市区町村からの文書があれば、指導か勧告かを確認する<br>③ 売る・貸す・持つ・解体を10の質問で決める（下の有料記事へ）';
+  }
+  document.getElementById('warn').hidden = !warn;
+  var note = '有料記事は現在 ' + PRICE + '円';
+  if (new Date() < new Date('2026-12-15T00:00:00+09:00')) { note += '（12月15日頃に1,480円へ値上げ予定）'; }
+  document.getElementById('price-note').textContent = note;
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.getElementById('calc').addEventListener('click', function () { calc(); });
+for (var qi = 0; qi < 8; qi++) {
+  var qels = document.getElementsByName('q' + qi);
+  for (var qj = 0; qj < qels.length; qj++) { qels[qj].addEventListener('change', function () { if (!document.getElementById('result').hidden) { calc(); } }); }
+}
+document.getElementById('reset').addEventListener('click', function () {
+  for (var i = 0; i < 8; i++) {
+    var els = document.getElementsByName('q' + i);
+    for (var j = 0; j < els.length; j++) { els[j].checked = (els[j].value === '0'); }
+  }
+  document.getElementById('result').hidden = true;
+  document.getElementById('unanswered').style.display = 'none';
+});
+</script>
+</body>
+</html>
