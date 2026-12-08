@@ -85,7 +85,6 @@
 </div>
 
 <script>
-var PRICE = 980;
 var DEFAULTS = { tax:120000, insurance:30000, utility:24000, garden:48000, repair:60000, manage:0, other:12000 };
 var IDS = { tax:'in-tax', insurance:'in-insurance', utility:'in-utility', garden:'in-garden', repair:'in-repair', manage:'in-manage', other:'in-other' };
 function num(id) { var v = Number(document.getElementById(id).value); return isNaN(v) || v < 0 ? 0 : Math.floor(v); }
@@ -117,7 +116,7 @@ function calc(scroll) {
   }
   var v = document.getElementById('verdict');
   if (yearly * 10 > 2000000) {
-    v.textContent = '10年累計が200万円を超えています。「売る・貸す・解体する」のどれかを決める判断材料になります。数字が出たら、次は10の質問で方向性を決める有料記事へ。なお有料記事の価格は、放置およそ' + Math.max(1, Math.round(PRICE / (yearly / 365))) + '日分にあたります。';
+    v.textContent = '10年累計が200万円を超えています。「売る・貸す・解体する」のどれかを決める判断材料になります。数字が出たら、次は10の質問で方向性を決める有料記事へ。';
   } else if (yearly > 0) {
     v.textContent = '10年累計は200万円以下です。ただ、修繕が1回入ると大きく変わります。「築年数が古いほど多めに」の修繕積立だけでも見直してみてください。';
   } else {

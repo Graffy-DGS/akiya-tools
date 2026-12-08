@@ -91,7 +91,6 @@
 </div>
 
 <script>
-var PRICE = 980;
 var WEIGHTS = [15, 15, 15, 10, 10, 15, 15, 5];
 function val(name) {
   var els = document.getElementsByName(name);
@@ -140,9 +139,6 @@ function calc() {
     next.innerHTML = '<b>次にやること</b>① まず現地確認と応急対応（雨漏り・草木の越境）<br>② 市区町村からの文書があれば、指導か勧告かを確認する<br>③ 売る・貸す・持つ・解体を10の質問で決める（下の有料記事へ）';
   }
   document.getElementById('warn').hidden = !warn;
-  var note = '有料記事は現在 ' + PRICE + '円';
-  if (new Date() < new Date('2026-12-15T00:00:00+09:00')) { note += '（12月15日頃に1,480円へ値上げ予定）'; }
-  document.getElementById('price-note').textContent = note;
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.getElementById('calc').addEventListener('click', function () { calc(); });
