@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>解体見積もりチェックリスト｜実家の空き家判断ラボ</title>
+<meta property="og:title" content="解体見積もりチェックリスト｜実家の空き家判断ラボ">
+<meta property="og:description" content="構造と広さを入れて本体の目安を出し、見積書の12項目をチェックして、聞くべきことをリストにします。">
+<meta property="og:type" content="website">
+<!--
+  DRAFT — 2026-12-03 作成。公開前。Claude Code のレビュー（単価の根拠・アスベストの記述・計算）を通してから公開すること。
+  公開時は kaitai.html として保存し、一覧ページ（index.html）の「準備中：解体見積もりチェックリスト」をカードに差し替える。
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:#fdf6ec; color:#333; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 14px 40px; }
+  h1 { font-size:20px; margin:6px 0 4px; }
+  .lead { font-size:13px; color:#555; line-height:1.7; }
+  .card { background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); padding:14px 16px; margin-top:12px; }
+  .card h2 { font-size:15px; margin:2px 0 6px; }
+  .card .sub { font-size:12px; color:#777; line-height:1.7; margin:0 0 4px; }
+  .row { display:flex; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid #f0e8d8; }
+  .row:last-child { border-bottom:none; }
+  .row label { flex:1; font-size:13px; font-weight:600; line-height:1.5; }
+  .row label small { display:block; font-weight:400; color:#888; font-size:11px; }
+  .row input, .row select { width:130px; padding:8px; font-size:15px; text-align:right; border:1px solid #ccc; border-radius:8px; background:#fff; }
+  .row select { text-align:left; }
+  .row .unit { font-size:12px; color:#888; width:14px; }
+  .check { display:flex; gap:8px; align-items:flex-start; padding:9px 0; border-bottom:1px solid #f0e8d8; font-size:13px; line-height:1.6; cursor:pointer; }
+  .check:last-child { border-bottom:none; }
+  .check input { accent-color:#e07b39; margin-top:3px; flex-shrink:0; }
+  .check small { display:block; color:#888; font-size:11px; line-height:1.6; }
+  button { width:100%; margin-top:14px; padding:12px; font-size:16px; font-weight:700; border:none; border-radius:10px; background:#e07b39; color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:#e07b39; border:2px solid #e07b39; margin-top:8px; font-size:14px; padding:9px; }
+  .total { text-align:center; padding:14px 0 4px; }
+  .total .yen { font-size:30px; font-weight:800; }
+  .total .yen small { font-size:14px; font-weight:600; }
+  .total .sub { font-size:13px; color:#555; margin-top:2px; line-height:1.7; }
+  .gauge { height:14px; border-radius:7px; background:#f0e8d8; margin-top:12px; overflow:hidden; }
+  .gauge .fill { height:100%; border-radius:7px; background:#e07b39; }
+  .band { text-align:center; font-size:17px; font-weight:800; margin-top:12px; }
+  .band small { display:block; font-size:12px; font-weight:400; color:#555; margin-top:4px; line-height:1.7; }
+  .next { margin-top:12px; font-size:13px; line-height:1.9; background:#fff7ed; border-radius:10px; padding:12px 14px; }
+  .next b { display:block; font-size:13px; margin-bottom:2px; }
+  .miss { margin-top:12px; font-size:13px; line-height:1.9; background:#fdecea; border:1px solid #e8a49b; border-radius:10px; padding:12px 14px; }
+  .miss b { display:block; font-size:13px; margin-bottom:2px; }
+  .disclaimer { font-size:11px; color:#888; line-height:1.7; margin-top:18px; }
+  .links { margin-top:16px; font-size:13px; line-height:2; }
+  .links a { color:#1a73e8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>解体見積もりチェックリスト</h1>
+  <p class="lead">構造と広さを入れると建物本体の目安が出ます。見積書の12項目にチェックを入れて、まだ聞けていないことをリストにします。</p>
+
+  <div class="card">
+    <h2>① 本体の目安を出す</h2>
+    <p class="sub">目安は建物本体だけの概算です。塀・庭木・家財の処分、アスベスト除去は別にかかることがあります。</p>
+    <div class="row"><label>建物の構造</label><select id="in-structure">
+      <option value="wood">木造</option>
+      <option value="steel">鉄骨造</option>
+      <option value="rc">鉄筋コンクリート造</option>
+    </select></div>
+    <div class="row"><label>延べ床面積<small>登記事項証明書の㎡をそのまま入れる（1階＋2階の合計）</small></label><input type="number" id="in-area" value="99" min="1" max="660" step="1"><span class="unit">㎡</span></div>
+    <div class="total"><div class="yen"><span id="range">105万〜150万円</span></div>
+    <div class="sub" id="range-sub">木造・99㎡（約30坪）の本体目安（1坪3.5万〜5万円）</div></div>
+  </div>
+
+  <div class="card">
+    <h2>② 見積書の12項目をチェック</h2>
+    <p class="sub">「ある／書いてある」だけでなく、範囲と数量が分かるものにチェックを入れてください。項目がなくても、別の項目に含まれている場合があります。</p>
+    <label class="check"><input type="checkbox" class="item" data-ask="仮設・養生（足場・養生シート）は、設置範囲と期間を含めて見積書に入っていますか？"><span>仮設・養生費（足場・養生シート）<small>設置する範囲と期間が書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="建物本体の解体費は、対象の面積・構造・手作業の範囲と一緒に書かれていますか？"><span>建物本体の解体費<small>対象の面積・構造が書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="基礎・土間の撤去は、撤去する深さと、残す部分を含めて書かれていますか？"><span>基礎・土間の撤去費<small>撤去する深さ、残す部分が書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="廃材の運搬・処分費は、対象物と数量の単位（m³・t・台数）が書かれていますか？本体の処分と重なっていませんか？"><span>運搬・処分費<small>対象物と数量の単位が書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="付帯工事（塀・庭木・物置など）は、位置と数量を含めて書かれていますか？残すものも決まっていますか？"><span>付帯工事（塀・庭木・物置など）<small>位置と数量、残すものが書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="アスベストの事前調査と除去は、分けて書かれていますか？調査の結果が出る前なら、確定できる範囲と今後の手順を教えてください。"><span>アスベストの事前調査・除去<small>調査と除去が分けて書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="諸経費・手続き費は、現場管理や届出のどの作業分か、説明してもらえますか？"><span>諸経費・手続き費<small>現場管理や届出の内容が分かるか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="この見積もりは税込ですか、税別ですか？有効期限はいつまでですか？"><span>税込／税別と有効期限<small>見積日・有効期限が書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="追加費用が出る条件は書かれていますか？地中から埋設物が出たとき、誰が連絡して何を見て金額を決めますか？"><span>追加費用の条件<small>地中埋設物が出たときの扱いが書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="家の中に残っている家財の処分は、この見積もりに入っていますか？入っていない場合、どこまで自分で片づければいいですか？"><span>残置物（家財）の処分<small>処分の範囲が書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="解体後の整地は、どこまで仕上げますか？砕石を敷くか、土のままか教えてください。"><span>整地の仕上がり<small>砕石を敷くか、土のままかが書かれているか</small></span></label>
+    <label class="check"><input type="checkbox" class="item" data-ask="「一式」と書かれている項目は、含む作業の一覧か、数量と単価を補足してもらえますか？"><span>「一式」の中身<small>本体・処分・付帯まで全部一式になっていないか</small></span></label>
+  </div>
+
+  <div class="card">
+    <h2>③ 2〜3社の総額を比べる（任意）</h2>
+    <p class="sub">総額だけで比べるのは、同じ範囲の見積もりのときだけです。範囲が違う見積もりの総額を並べても、安い・高いは決められません。</p>
+    <div class="row"><label>A社（税込総額）</label><input type="number" id="in-a" min="0" step="10000" placeholder="例：1200000"><span class="unit">円</span></div>
+    <div class="row"><label>B社（税込総額）</label><input type="number" id="in-b" min="0" step="10000" placeholder="例：1350000"><span class="unit">円</span></div>
+    <div class="row"><label>C社（税込総額）</label><input type="number" id="in-c" min="0" step="10000" placeholder="例：1100000"><span class="unit">円</span></div>
+    <label class="check"><input type="checkbox" id="same-scope"><span>2〜3社とも、同じ範囲（壊すもの・残すもの）で見積もりを取った</span></label>
+    <button id="calc" type="button">チェック結果を出す</button>
+    <button id="reset" type="button" class="ghost">最初からやり直す</button>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <div class="score total"><div class="yen"><span id="checked">—</span><small> / 12項目 確認済み</small></div>
+    <div class="gauge"><div class="fill" id="fill" style="width:0%"></div></div></div>
+    <div class="band" id="band"></div>
+    <div class="miss" id="miss" hidden><b>まだ聞けていないこと（業者にそのまま聞けます）</b><span id="miss-list"></span></div>
+    <div class="next" id="compare" hidden></div>
+    <div class="next" id="next"></div>
+    <a href="https://note.com/jikka_akiya_lab/n/nd40ed5c4f359" style="display:block;text-align:center;margin-top:12px;padding:12px;font-size:15px;font-weight:700;border-radius:10px;background:#e07b39;color:#fff;text-decoration:none;">まだ迷うなら「売る・貸す・持つ・解体」を決める → 有料記事へ</a>
+    <div style="text-align:center;font-size:12px;color:#888;margin-top:8px;" id="price-note"></div>
+  </div>
+
+  <p class="disclaimer">※このツールは一般的な目安と確認の手がかりです。回答は送信・保存されません（このページの中だけで計算します）。単価の目安は、木造は瀬戸内市の空き家相談Q&amp;A（1坪3.5万〜5万円）、鉄骨造・鉄筋コンクリート造は民間の解説記事の目安（鉄骨造1坪5万〜8万円、鉄筋コンクリート造1坪6万〜10万円）をもとにしています。地域・道路条件・建物の状態で大きく変わるため、正式な金額は現地調査後の見積書で確認してください。アスベストの事前調査は、規模の大小にかかわらず原則として必要です（厚生労働省・石綿総合情報ポータルサイト）。解体後の建物滅失登記や自治体の補助金は、市区町村の担当課に確認してください。情報は2026年12月時点のものです。</p>
+
+  <div class="links">
+    <div>▶ <a href="https://note.com/jikka_akiya_lab/n/n02c822fca35f">相続した実家、放置すると10年で294万円？ 維持費を自分の数字で出す無料シート</a></div>
+    <div>▶ <a href="https://note.com/jikka_akiya_lab/n/nd40ed5c4f359">実家の空き家、売る・貸す・持つ・解体——10の質問とAIで、30分で決める方法（有料記事）</a></div>
+    <div>▶ <a href="./iji-hi.html">空き家の維持費シミュレーション</a></div>
+    <div>▶ <a href="./shindan.html">空き家の放置リスク・緊急度診断</a></div>
+    <div>▶ <a href="./kigen.html">相続・空き家の手続き期限チェッカー</a></div>
+    <div>▶ <a href="https://graffy-dgs.github.io/youto-map/">用途地域マップ（東京23区・ハザード重ね合わせ対応）</a></div>
+  </div>
+</div>
+
+<script>
+// 1坪あたりの目安（万円）。木造は瀬戸内市、鉄骨・RCは民間目安。入力は㎡なので坪に換算して計算する（1坪＝3.305785㎡）。
+var RATES = { wood: [3.5, 5], steel: [5, 8], rc: [6, 10] };
+var NAMES = { wood: '木造', steel: '鉄骨造', rc: '鉄筋コンクリート造' };
+function fmtMan(n) { return Math.round(n) + '万'; }
+function updateRange() {
+  var s = document.getElementById('in-structure').value;
+  var area = Number(document.getElementById('in-area').value) || 0;
+  var tsubo = area / 3.305785;
+  var r = RATES[s];
+  var lo = tsubo * r[0], hi = tsubo * r[1];
+  document.getElementById('range').textContent = area > 0 ? fmtMan(lo) + '〜' + fmtMan(hi) + '円' : '—';
+  document.getElementById('range-sub').textContent = NAMES[s] + '・' + area + '㎡（約' + Math.round(tsubo) + '坪）の本体目安（1坪' + r[0] + '万〜' + r[1] + '万円）';
+}
+function calc() {
+  var items = document.querySelectorAll('.item');
+  var done = 0, missing = [];
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].checked) done++;
+    else missing.push(items[i].getAttribute('data-ask'));
+  }
+  var box = document.getElementById('result');
+  box.hidden = false;
+  document.getElementById('checked').textContent = done;
+  document.getElementById('fill').style.width = Math.round(done / 12 * 100) + '%';
+  var band = document.getElementById('band');
+  if (done === 12) {
+    band.innerHTML = '🟢 12項目、全部確認できました<small>あとは2〜3社を同じ範囲で比べて、総額と条件で決めましょう。</small>';
+  } else if (done >= 8) {
+    band.innerHTML = '🟡 あと少しです<small>残り' + (12 - done) + '項目を業者に聞けば、追加費用の見通しが立ちます。</small>';
+  } else {
+    band.innerHTML = '🔴 まだ聞けていない項目が多いです<small>見積書の「一式」や追加費用の条件は、契約前に聞いておくのが安全です。</small>';
+  }
+  var miss = document.getElementById('miss');
+  if (missing.length > 0) {
+    miss.hidden = false;
+    document.getElementById('miss-list').innerHTML = '<br>・' + missing.join('<br>・');
+  } else { miss.hidden = true; }
+  // 業者比較（任意）
+  var totals = [];
+  ['in-a', 'in-b', 'in-c'].forEach(function (id, idx) {
+    var v = Number(document.getElementById(id).value);
+    if (v > 0) totals.push({ name: 'ABC'[idx] + '社', v: v });
+  });
+  var comp = document.getElementById('compare');
+  if (totals.length >= 2) {
+    totals.sort(function (a, b) { return a.v - b.v; });
+    var diff = totals[totals.length - 1].v - totals[0].v;
+    var same = document.getElementById('same-scope').checked;
+    comp.hidden = false;
+    comp.innerHTML = '<b>総額の比べ方</b>一番安いのは' + totals[0].name + '（' + totals[0].v.toLocaleString() + '円）、一番高いのは' + totals[totals.length - 1].name + '（' + totals[totals.length - 1].v.toLocaleString() + '円）で、差は' + diff.toLocaleString() + '円です。' + (same ? '同じ範囲の見積もりなら、この差は条件の違い（養生・処分・アスベストなど）で説明できるはずです。' : 'ただし「同じ範囲で見積もりを取った」にチェックがないため、総額だけでは比べられません。まず範囲をそろえてください。');
+  } else { comp.hidden = true; }
+  document.getElementById('next').innerHTML = '<b>次にやること</b>① 2〜3社に同じ範囲（壊すもの・残すもの）で見積もりを依頼する<br>② アスベストの事前調査の有無と、自治体の解体補助金を確認する<br>③ 解体で決まりなら、建物滅失登記と補助金の確認へ。まだ迷うなら、有料記事の10の質問で確かめる（下の有料記事へ）';
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.getElementById('in-structure').addEventListener('change', updateRange);
+document.getElementById('in-area').addEventListener('input', updateRange);
+document.getElementById('calc').addEventListener('click', calc);
+document.getElementById('reset').addEventListener('click', function () {
+  var items = document.querySelectorAll('.item');
+  for (var i = 0; i < items.length; i++) { items[i].checked = false; }
+  document.getElementById('same-scope').checked = false;
+  ['in-a', 'in-b', 'in-c'].forEach(function (id) { document.getElementById(id).value = ''; });
+  document.getElementById('result').hidden = true;
+  updateRange();
+});
+updateRange();
+</script>
+</body>
+</html>
